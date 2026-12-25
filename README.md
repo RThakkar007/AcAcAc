@@ -1,11 +1,32 @@
-<div align="center">
+# Arctic AC
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Premium HVAC booking and service management platform, structured for one-click GitHub push and zero-config Vercel deployment.
 
-  <h1>Built with AI Studio</h2>
+## Structure
+- `/` — Customer Website (Next.js 15 + React 19 + Tailwind CSS)
+- `/admin` — Admin Operations Console
+- `/api/health`, `/api/services`, `/api/bookings` — Ready-to-run Next.js API routes
+- `backend/` — Optional NestJS + Prisma + PostgreSQL + Redis API (for Render, Railway, or Docker)
+- `apps/customer_app/` & `apps/technician_app/` — Flutter mobile app sources
+- `docs/` — Architecture, API, ER diagram, and deployment guides
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Local Development
+```bash
+npm install
+npm run dev
+```
+Open:
+- Website: http://localhost:3000
+- Admin Console: http://localhost:3000/admin
+- API Health: http://localhost:3000/api/health
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Deploy to Vercel (Zero Config)
+1. Push this repository to a new GitHub repository.
+2. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repo.
+3. Click **Deploy** — no Root Directory or build command changes needed.
 
-</div>
+## Optional Backend (Docker)
+```bash
+docker compose up --build
+```
+See `.env.example` and `docs/DEPLOYMENT_GUIDE.md` for optional database and payment gateway environment variables.

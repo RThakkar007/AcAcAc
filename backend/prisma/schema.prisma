@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  phone           String?  @unique
+  passwordHash    String?
+  role            String   @default("customer")
+  avatar          String?
+  isActive        Boolean  @default(true)
+  isDeleted       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  bookings        Booking[]
+  reviews         Review[]
+  payments        Payment[]
+  notifications   Notification[]
+  addresses       Address[]
+}
+
+model Address {
+  id          String   @id @default(uuid())
+  label       String
+  line1       String
+  line2       String?
+  city        String
+  state       String
+  pincode     String
+  lat         Float?
+  lng         Float?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  bookings    Booking[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Service {
+  id            String   @id @default(uuid())
+  name          String
+  slug          String   @unique
+  description   String
+  basePrice     Int
+  icon          String?
+  isActive      Boolean  @default(true)
+  isDeleted     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  subServices   SubService[]
+  bookings      Booking[]
+}
+
+model SubService {
+  id          String   @id @default(uuid())
+  name        String
+  serviceId   String
+  service     Service  @relation(fields: [serviceId], references: [id])
+  price       Int
+  durationMin Int
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  bookings    Booking[]
+}
+
+model Booking {
+  id               String    @id @default(uuid())
+  customerId       String
+  customer         User      @relation(fields: [customerId], references: [id])
+  serviceId        String
+  service          Service   @relation(fields: [serviceId], references: [id])
+  subServiceId     String?
+  subService       SubService? @relation(fields: [subServiceId], references: [id])
+  addressId        String?
+  address          Address?  @relation(fields: [addressId], references: [id])
+  scheduledAt      DateTime
+  status           String    @default("pending")
+  price            Int
+  paymentStatus    String    @default("pending")
+  notes            String?
+  technicianId     String?
+  technicianName   String?
+  isDeleted        Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  reviews          Review[]
+  payments         Payment[]
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking  @relation(fields: [bookingId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  rating      Int
+  comment     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Payment {
+  id             String   @id @default(uuid())
+  bookingId      String
+  booking        Booking  @relation(fields: [bookingId], references: [id])
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  method         String
+  amount         Int
+  status         String   @default("pending")
+  gatewayRef     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  title       String
+  body        String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
